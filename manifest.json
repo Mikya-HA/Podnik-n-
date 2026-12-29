@@ -1,0 +1,11 @@
+{
+  "name": "Podnikání",
+  "short_name": "Podnikání",
+  "description": "Aplikace pro evidenci podnikání",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb"
+}

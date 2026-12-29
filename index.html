@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="theme-color" content="#183b63"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podnikání</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f5f9}
+*{box-sizing:border-box}body{margin:0}.app{max-width:760px;margin:auto;min-height:100vh;background:#f8f9fc}
+header{background:#183b63;color:white;padding:22px 18px 16px}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#d9e7f6;font-size:13px}
+nav{display:flex;overflow:auto;background:white;border-bottom:1px solid #e3e7ef;position:sticky;top:0;z-index:2}
+nav button{border:0;background:white;padding:13px 15px;white-space:nowrap;color:#526174;font-weight:600}
+nav button.active{color:#145da0;border-bottom:3px solid #2878bd}
+main{padding:16px}.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid #e5e9f0;border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #1a315008}
+h2{font-size:19px;margin:2px 0 14px}h3{font-size:15px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#eef4fa;border-radius:12px;padding:13px}.stat small{display:block;color:#63748a}.stat strong{font-size:21px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px;color:#42536a}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5e1;border-radius:9px;font:inherit;background:white}
+textarea{min-height:65px} .primary{background:#1d65a5;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:700;margin-top:12px;width:100%}
+.item{border-top:1px solid #edf0f4;padding:11px 0}.muted{color:#6b7788;font-size:13px}.amount{font-weight:700}.tag{font-size:12px;padding:3px 8px;border-radius:20px;background:#edf3f8}
+.empty{color:#7a8797;text-align:center;padding:18px 5px}
+@media(min-width:600px){main{padding:22px}.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><div class="app">
+<header><h1>Podnikání</h1><p>Evidence zakázek, faktur, nákladů a pracovních jízd</p></header>
+<nav id="nav">
+<button class="active" data-tab="home">Domů</button><button data-tab="jobs">Zakázky</button><button data-tab="customers">Zákazníci</button><button data-tab="expenses">Náklady</button><button data-tab="rides">Jízdy</button><button data-tab="reports">Přehledy</button>
+</nav><main>
+<section class="panel active" id="home"><h2>Přehled</h2><div class="stats">
+<div class="stat"><small>Zakázky</small><strong id="sJobs">0</strong></div><div class="stat"><small>Fakturace</small><strong id="sIncome">0 Kč</strong></div><div class="stat"><small>Náklady</small><strong id="sCost">0 Kč</strong></div><div class="stat"><small>Ujeto</small><strong id="sKm">0 km</strong></div></div>
+<div class="card" style="margin-top:14px"><h3>Začínáme</h3><p class="muted">Nejprve můžeš přidat zákazníka a potom mu založit zakázku. Data se zatím ukládají pouze v tomto telefonu a prohlížeči.</p></div></section>
+<section class="panel" id="customers"><h2>Zákazníci</h2><div class="card"><h3>Nový zákazník</h3><form id="customerForm">
+<label>Jméno / název</label><input name="name" placeholder="Např. Jan Novák">
+<label>Telefon</label><input name="phone"><label>E-mail</label><input name="email" type="email">
+<label>Adresa</label><input name="address"><label>IČO</label><input name="ico"><label>DIČ</label><input name="dic">
+<button class="primary">Uložit zákazníka</button></form></div><div class="card" id="customerList"></div></section>
+<section class="panel" id="jobs"><h2>Zakázky a faktury</h2><div class="card"><h3>Nová zakázka</h3><form id="jobForm">
+<label>Zákazník</label><select name="customer" id="jobCustomer"><option value="">Bez zákazníka</option></select>
+<label>Datum</label><input name="date" type="date" required><label>Popis práce</label><textarea name="description" required></textarea>
+<label>Částka faktury (Kč)</label><input name="amount" type="number" min="0" step="0.01" required>
+<label>Datum splatnosti</label><input name="due" type="date"><button class="primary">Přidat zakázku</button></form></div><div class="card" id="jobList"></div></section>
+<section class="panel" id="expenses"><h2>Náklady</h2><div class="card"><h3>Nový samostatný výdaj</h3><form id="expenseForm">
+<label>Datum</label><input name="date" type="date" required><label>Popis</label><input name="description" required><label>Částka (Kč)</label><input name="amount" type="number" min="0" step="0.01" required><button class="primary">Uložit výdaj</button></form></div><div class="card" id="expenseList"></div></section>
+<section class="panel" id="rides"><h2>Pracovní jízdy</h2><div class="card"><h3>Nová jízda</h3><form id="rideForm">
+<label>Datum</label><input name="date" type="date" required><label>Počet kilometrů</label><input name="km" type="number" min="0" step="0.1" required><label>Odkud – kam (nepovinné)</label><input name="route"><label>Účel (nepovinné)</label><input name="purpose"><button class="primary">Uložit jízdu</button></form></div><div class="card" id="rideList"></div></section>
+<section class="panel" id="reports"><h2>Přehledy</h2><div class="card" id="report"></div><div class="card"><h3>Záloha dat</h3><p class="muted">Ulož si kopii dat do souboru. Obnovu lze provést ze souboru JSON.</p><button class="primary" type="button" id="backup">Stáhnout zálohu</button><label>Obnovit ze zálohy</label><input id="restore" type="file" accept=".json,application/json"></div></section>
+</main></div>
+<script>
+const KEY='podnikani_demo_v1';
+let data={customers:[],jobs:[],expenses:[],rides:[]};
+try{data=JSON.parse(localStorage.getItem(KEY))||data}catch(e){}
+const $=s=>document.querySelector(s), money=n=>(Number(n)||0).toLocaleString('cs-CZ',{maximumFractionDigits:2})+' Kč';
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
+function list(el,items,fn,empty){$(el).innerHTML=items.length?items.map(fn).join(''):`<div class="empty">${empty}</div>`}
+$('#customerForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));if(!o.name.trim())o.name='Zákazník';data.customers.push(o);e.target.reset();save()};
+$('#jobForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));o.amount=Number(o.amount);o.paid=false;o.invoice=(data.jobs.filter(j=>(j.date||'').slice(0,4)===(o.date||'').slice(0,4)).length+1)+'/'+o.date.slice(0,4);data.jobs.push(o);e.target.reset();save()};
+$('#expenseForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));o.amount=Number(o.amount);data.expenses.push(o);e.target.reset();save()};
+$('#rideForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));o.km=Number(o.km);data.rides.push(o);e.target.reset();save()};
+function render(){
+$('#jobCustomer').innerHTML='<option value="">Bez zákazníka</option>'+data.customers.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');
+list('#customerList',data.customers,(c)=>`<div class="item"><b>${esc(c.name)}</b><div class="muted">${esc(c.phone)} ${esc(c.email)}<br>${esc(c.address)}</div></div>`,'Zatím žádní zákazníci.');
+list('#jobList',data.jobs,(j,i)=>`<div class="item"><b>Faktura ${esc(j.invoice)}</b> <span class="tag">${j.paid?'Zaplaceno':'Nezaplaceno'}</span><div>${esc(j.description)}</div><div class="muted">${esc(j.date)} · splatnost ${esc(j.due||'neuvedena')}</div><div class="amount">${money(j.amount)}</div><button type="button" onclick="togglePaid(${i})" style="margin-top:7px">Přepnout zaplaceno</button></div>`,'Zatím žádné zakázky.');
+list('#expenseList',data.expenses,(x)=>`<div class="item"><b>${esc(x.description)}</b><div class="muted">${esc(x.date)}</div><div class="amount">${money(x.amount)}</div></div>`,'Zatím žádné výdaje.');
+list('#rideList',data.rides,(x)=>`<div class="item"><b>${esc(x.km)} km</b><div>${esc(x.route)} ${esc(x.purpose)}</div><div class="muted">${esc(x.date)}</div></div>`,'Zatím žádné jízdy.');
+let income=data.jobs.reduce((s,x)=>s+x.amount,0),cost=data.expenses.reduce((s,x)=>s+x.amount,0),km=data.rides.reduce((s,x)=>s+x.km,0);
+$('#sJobs').textContent=data.jobs.length;$('#sIncome').textContent=money(income);$('#sCost').textContent=money(cost);$('#sKm').textContent=km+' km';
+$('#report').innerHTML=`<p>Fakturace celkem: <b>${money(income)}</b></p><p>Zaplaceno: <b>${money(data.jobs.filter(x=>x.paid).reduce((s,x)=>s+x.amount,0))}</b></p><p>Čeká na zaplacení: <b>${money(data.jobs.filter(x=>!x.paid).reduce((s,x)=>s+x.amount,0))}</b></p><p>Samostatné výdaje: <b>${money(cost)}</b></p><p>Pracovní jízdy: <b>${km} km</b></p>`;
+}
+window.togglePaid=i=>{data.jobs[i].paid=!data.jobs[i].paid;save()};
+$('#backup').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='podnikani-zaloha.json';a.click();URL.revokeObjectURL(u)};
+$('#restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(x.customers&&x.jobs&&x.expenses&&x.rides){data=x;save();alert('Záloha obnovena.')}else alert('Soubor nemá správný formát.')}catch(err){alert('Soubor se nepodařilo načíst.')}};
+render();
+</script><script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(console.error));
+}
+</script>
+</body></html>
