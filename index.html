@@ -45,7 +45,7 @@ header{position:relative;padding-right:66px}.settings-button{position:absolute;r
 <section class="panel" id="rides"><h2>Pracovní jízdy</h2><div class="card"><h3>Nová jízda</h3><form id="rideForm">
 <label>Datum</label><input name="date" type="date" required><label>Počet kilometrů</label><input name="km" type="number" min="0" step="0.1" required><label>Odkud – kam (nepovinné)</label><input name="route"><label>Účel (nepovinné)</label><input name="purpose"><button class="primary">Uložit jízdu</button></form></div><div class="card" id="rideList"></div></section>
 <section class="panel" id="reports"><h2>Přehledy</h2><div class="card" id="report"></div><div class="card"><h3>Záloha dat</h3><p class="muted">Ulož si kopii dat do souboru. Obnovu lze provést ze souboru JSON.</p><button class="primary" type="button" id="backup">Stáhnout zálohu</button><label>Obnovit ze zálohy</label><input id="restore" type="file" accept=".json,application/json"></div></section>
-<section class="panel" id="settings"><h2>Nastavení</h2><div class="card"><h3>Historie aktualizací</h3><div class="item"><b>1.1.0</b><div class="muted">30. 12. 2026</div><p>Přidáno nastavení a historie verzí. Upraveno načítání nových verzí aplikace.</p></div><div class="item"><b>1.0.0</b><p>Výchozí verze: zákazníci, zakázky, faktury, výdaje, jízdy, přehledy a ruční zálohy.</p></div></div></section></main></div>
+<section class="panel" id="settings"><h2>Nastavení</h2><div class="card"><p>Aktuální verze: <b id="appVersion">1.1.1</b></p><button class="primary" type="button" id="checkUpdate">Zkontrolovat aktualizace</button><p id="updateStatus" role="status"></p></div><div class="card"><h3>Historie aktualizací</h3><div class="item"><b>1.1.1</b><div class="muted">30. 12. 2026</div><p>Číslo aktuální verze a ruční kontrola aktualizací.</p></div><div class="item"><b>1.1.0</b><div class="muted">30. 12. 2026</div><p>Přidáno nastavení a historie verzí. Upraveno načítání nových verzí aplikace.</p></div><div class="item"><b>1.0.0</b><p>Výchozí verze: zákazníci, zakázky, faktury, výdaje, jízdy, přehledy a ruční zálohy.</p></div></div></section></main></div>
 <script>
 const KEY='podnikani_demo_v1';
 let data={customers:[],jobs:[],expenses:[],rides:[]};
@@ -79,4 +79,19 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(console.error));
 }
 </script>
-</body></html>
+<script>
+document.getElementById("checkUpdate").addEventListener("click", async () => {
+ const status=document.getElementById("updateStatus");
+ status.textContent="Kontroluji aktualizace…";
+ try {
+ if ("serviceWorker" in navigator) { const reg=await navigator.serviceWorker.getRegistration(); if(reg) await reg.update(); }
+ const response=await fetch("/index.html?check="+Date.now(),{cache:"no-store"});
+ if(!response.ok) throw Error("HTTP "+response.status);
+ const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+ const version=doc.querySelector("#appVersion")?.textContent;
+ if(!version) throw Error("Verze nedostupná");
+ if(version!=="1.1.1"){status.textContent="Dostupná verze "+version+". Načítám…";location.reload();}
+ else status.textContent="Máte aktuální verzi 1.1.1.";
+ } catch(e){status.textContent="Kontrola se nezdařila. Zkuste to později.";}
+});
+</script></body></html>
