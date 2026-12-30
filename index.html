@@ -20,9 +20,10 @@ textarea{min-height:65px} .primary{background:#1d65a5;color:white;border:0;borde
 .item{border-top:1px solid #edf0f4;padding:11px 0}.muted{color:#6b7788;font-size:13px}.amount{font-weight:700}.tag{font-size:12px;padding:3px 8px;border-radius:20px;background:#edf3f8}
 .empty{color:#7a8797;text-align:center;padding:18px 5px}
 @media(min-width:600px){main{padding:22px}.stats{grid-template-columns:repeat(4,1fr)}}
+header{position:relative;padding-right:66px}.settings-button{position:absolute;right:16px;top:17px;border:1px solid #ffffff66;border-radius:10px;background:transparent;color:white;width:44px;height:44px;font-size:26px;cursor:pointer}.settings-button:focus-visible{outline:2px solid white}
 </style></head>
 <body><div class="app">
-<header><h1>Podnikání</h1><p>Evidence zakázek, faktur, nákladů a pracovních jízd</p></header>
+<header><h1>Podnikání</h1><p>Evidence zakázek, faktur, nákladů a pracovních jízd</p><button type="button" class="settings-button" id="settingsButton" aria-label="Nastavení" title="Nastavení">⚙</button></header>
 <nav id="nav">
 <button class="active" data-tab="home">Domů</button><button data-tab="jobs">Zakázky</button><button data-tab="customers">Zákazníci</button><button data-tab="expenses">Náklady</button><button data-tab="rides">Jízdy</button><button data-tab="reports">Přehledy</button>
 </nav><main>
@@ -44,7 +45,7 @@ textarea{min-height:65px} .primary{background:#1d65a5;color:white;border:0;borde
 <section class="panel" id="rides"><h2>Pracovní jízdy</h2><div class="card"><h3>Nová jízda</h3><form id="rideForm">
 <label>Datum</label><input name="date" type="date" required><label>Počet kilometrů</label><input name="km" type="number" min="0" step="0.1" required><label>Odkud – kam (nepovinné)</label><input name="route"><label>Účel (nepovinné)</label><input name="purpose"><button class="primary">Uložit jízdu</button></form></div><div class="card" id="rideList"></div></section>
 <section class="panel" id="reports"><h2>Přehledy</h2><div class="card" id="report"></div><div class="card"><h3>Záloha dat</h3><p class="muted">Ulož si kopii dat do souboru. Obnovu lze provést ze souboru JSON.</p><button class="primary" type="button" id="backup">Stáhnout zálohu</button><label>Obnovit ze zálohy</label><input id="restore" type="file" accept=".json,application/json"></div></section>
-</main></div>
+<section class="panel" id="settings"><h2>Nastavení</h2><div class="card"><h3>Historie aktualizací</h3><div class="item"><b>1.1.0</b><div class="muted">30. 12. 2026</div><p>Přidáno nastavení a historie verzí. Upraveno načítání nových verzí aplikace.</p></div><div class="item"><b>1.0.0</b><p>Výchozí verze: zákazníci, zakázky, faktury, výdaje, jízdy, přehledy a ruční zálohy.</p></div></div></section></main></div>
 <script>
 const KEY='podnikani_demo_v1';
 let data={customers:[],jobs:[],expenses:[],rides:[]};
@@ -53,6 +54,7 @@ const $=s=>document.querySelector(s), money=n=>(Number(n)||0).toLocaleString('cs
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
+$('#settingsButton').onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='settings'));};
 function list(el,items,fn,empty){$(el).innerHTML=items.length?items.map(fn).join(''):`<div class="empty">${empty}</div>`}
 $('#customerForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));if(!o.name.trim())o.name='Zákazník';data.customers.push(o);e.target.reset();save()};
 $('#jobForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));o.amount=Number(o.amount);o.paid=false;o.invoice=(data.jobs.filter(j=>(j.date||'').slice(0,4)===(o.date||'').slice(0,4)).length+1)+'/'+o.date.slice(0,4);data.jobs.push(o);e.target.reset();save()};
