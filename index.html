@@ -30,11 +30,11 @@ header{position:relative;padding-right:66px}.settings-button{position:absolute;r
 <section class="panel active" id="home"><h2>Přehled</h2><div class="stats">
 <div class="stat"><small>Zakázky</small><strong id="sJobs">0</strong></div><div class="stat"><small>Fakturace</small><strong id="sIncome">0 Kč</strong></div><div class="stat"><small>Náklady</small><strong id="sCost">0 Kč</strong></div><div class="stat"><small>Ujeto</small><strong id="sKm">0 km</strong></div></div>
 <div class="card" style="margin-top:14px"><h3>Začínáme</h3><p class="muted">Nejprve můžeš přidat zákazníka a potom mu založit zakázku. Data se zatím ukládají pouze v tomto telefonu a prohlížeči.</p></div></section>
-<section class="panel" id="customers"><h2>Zákazníci</h2><div class="card"><h3>Nový zákazník</h3><form id="customerForm">
+<section class="panel" id="customers"><h2>Zákazníci</h2><div class="card"><h3 id="customerHeading">Nový zákazník</h3><form id="customerForm">
 <label>Jméno / název</label><input name="name" placeholder="Např. Jan Novák">
 <label>Telefon</label><input name="phone"><label>E-mail</label><input name="email" type="email">
 <label>Adresa</label><input name="address"><label>IČO</label><input name="ico"><label>DIČ</label><input name="dic">
-<button class="primary">Uložit zákazníka</button></form></div><div class="card" id="customerList"></div></section>
+<button class="primary">Uložit zákazníka</button><button type="button" id="cancelCustomer" hidden>Zrušit úpravu</button></form></div><div class="card"><label for="customerSearch">Vyhledat zákazníka</label><input id="customerSearch" type="search" placeholder="Jméno, telefon, IČO…"></div><div class="card" id="customerList"></div></section>
 <section class="panel" id="jobs"><h2>Zakázky a faktury</h2><div class="card"><h3>Nová zakázka</h3><form id="jobForm">
 <label>Zákazník</label><select name="customer" id="jobCustomer"><option value="">Bez zákazníka</option></select>
 <label>Datum</label><input name="date" type="date" required><label>Popis práce</label><textarea name="description" required></textarea>
@@ -45,7 +45,7 @@ header{position:relative;padding-right:66px}.settings-button{position:absolute;r
 <section class="panel" id="rides"><h2>Pracovní jízdy</h2><div class="card"><h3>Nová jízda</h3><form id="rideForm">
 <label>Datum</label><input name="date" type="date" required><label>Počet kilometrů</label><input name="km" type="number" min="0" step="0.1" required><label>Odkud – kam (nepovinné)</label><input name="route"><label>Účel (nepovinné)</label><input name="purpose"><button class="primary">Uložit jízdu</button></form></div><div class="card" id="rideList"></div></section>
 <section class="panel" id="reports"><h2>Přehledy</h2><div class="card" id="report"></div><div class="card"><h3>Záloha dat</h3><p class="muted">Ulož si kopii dat do souboru. Obnovu lze provést ze souboru JSON.</p><button class="primary" type="button" id="backup">Stáhnout zálohu</button><label>Obnovit ze zálohy</label><input id="restore" type="file" accept=".json,application/json"></div></section>
-<section class="panel" id="settings"><h2>Nastavení</h2><div class="card"><p>Aktuální verze: <b id="appVersion">1.1.1</b></p><button class="primary" type="button" id="checkUpdate">Zkontrolovat aktualizace</button><p id="updateStatus" role="status"></p></div><div class="card"><h3>Historie aktualizací</h3><div class="item"><b>1.1.1</b><div class="muted">30. 12. 2026</div><p>Číslo aktuální verze a ruční kontrola aktualizací.</p></div><div class="item"><b>1.1.0</b><div class="muted">30. 12. 2026</div><p>Přidáno nastavení a historie verzí. Upraveno načítání nových verzí aplikace.</p></div><div class="item"><b>1.0.0</b><p>Výchozí verze: zákazníci, zakázky, faktury, výdaje, jízdy, přehledy a ruční zálohy.</p></div></div></section></main></div>
+<section class="panel" id="settings"><h2>Nastavení</h2><div class="card"><p>Aktuální verze: <b id="appVersion">1.2.0</b></p><button class="primary" type="button" id="checkUpdate">Zkontrolovat aktualizace</button><p id="updateStatus" role="status"></p></div><div class="card"><h3>Historie aktualizací</h3><div class="item"><b>1.2.0</b><div class="muted">30. 12. 2026</div><p>Adresář zákazníků: úpravy, vyhledávání, všechny kontaktní údaje a historie zakázek.</p></div><div class="item"><b>1.1.1</b><div class="muted">30. 12. 2026</div><p>Číslo aktuální verze a ruční kontrola aktualizací.</p></div><div class="item"><b>1.1.0</b><div class="muted">30. 12. 2026</div><p>Přidáno nastavení a historie verzí. Upraveno načítání nových verzí aplikace.</p></div><div class="item"><b>1.0.0</b><p>Výchozí verze: zákazníci, zakázky, faktury, výdaje, jízdy, přehledy a ruční zálohy.</p></div></div></section></main></div>
 <script>
 const KEY='podnikani_demo_v1';
 let data={customers:[],jobs:[],expenses:[],rides:[]};
@@ -56,13 +56,19 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
 $('#settingsButton').onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='settings'));};
 function list(el,items,fn,empty){$(el).innerHTML=items.length?items.map(fn).join(''):`<div class="empty">${empty}</div>`}
-$('#customerForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));if(!o.name.trim())o.name='Zákazník';data.customers.push(o);e.target.reset();save()};
+let editingCustomer=null;
+function resetCustomer(){editingCustomer=null;$('#customerForm').reset();$('#customerHeading').textContent='Nový zákazník';$('#cancelCustomer').hidden=true;}
+window.editCustomer=i=>{editingCustomer=i;const form=$('#customerForm');for(const k of ['name','phone','email','address','ico','dic'])form.elements.namedItem(k).value=data.customers[i][k]??'';$('#customerHeading').textContent='Upravit zákazníka';$('#cancelCustomer').hidden=false;form.scrollIntoView({block:'start'});};
+$('#cancelCustomer').onclick=resetCustomer;
+$('#customerForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));if(editingCustomer===null)data.customers.push(o);else data.customers[editingCustomer]={...data.customers[editingCustomer],...o};resetCustomer();save()};
+$('#customerSearch').oninput=renderCustomers;
+function renderCustomers(){const q=$('#customerSearch').value.trim().toLocaleLowerCase('cs');const rows=data.customers.map((c,i)=>({c,i})).filter(({c})=>['name','phone','email','address','ico','dic'].some(k=>String(c[k]??'').toLocaleLowerCase('cs').includes(q)));list('#customerList',rows,({c,i})=>{const jobs=data.jobs.filter(j=>String(j.customer??'')!==''&&String(j.customer)===String(i));return '<div class="item"><b>'+esc(c.name||'Zákazník')+'</b><div class="muted">'+['phone','email','address','ico','dic'].filter(k=>c[k]).map(k=>({phone:'Telefon',email:'E-mail',address:'Adresa',ico:'IČO',dic:'DIČ'}[k])+': '+esc(c[k])).join('<br>')+'</div><button type="button" onclick="editCustomer('+i+')">Upravit</button><details><summary>Zakázky a faktury ('+jobs.length+')</summary>'+(jobs.length?jobs.map(j=>'<div class="item">'+esc(j.invoice)+' · '+esc(j.date)+'<br>'+esc(j.description)+'<br>'+money(j.amount)+' · '+(j.paid?'Zaplaceno':'Nezaplaceno')+'</div>').join(''):'Zatím žádné zakázky.')+'</details></div>';},'Žádní odpovídající zákazníci.');}
 $('#jobForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));o.amount=Number(o.amount);o.paid=false;o.invoice=(data.jobs.filter(j=>(j.date||'').slice(0,4)===(o.date||'').slice(0,4)).length+1)+'/'+o.date.slice(0,4);data.jobs.push(o);e.target.reset();save()};
 $('#expenseForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));o.amount=Number(o.amount);data.expenses.push(o);e.target.reset();save()};
 $('#rideForm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));o.km=Number(o.km);data.rides.push(o);e.target.reset();save()};
 function render(){
-$('#jobCustomer').innerHTML='<option value="">Bez zákazníka</option>'+data.customers.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');
-list('#customerList',data.customers,(c)=>`<div class="item"><b>${esc(c.name)}</b><div class="muted">${esc(c.phone)} ${esc(c.email)}<br>${esc(c.address)}</div></div>`,'Zatím žádní zákazníci.');
+$('#jobCustomer').innerHTML='<option value="">Bez zákazníka</option>'+data.customers.map((c,i)=>`<option value="${i}">${esc(c.name||'Zákazník')}</option>`).join('');
+renderCustomers();
 list('#jobList',data.jobs,(j,i)=>`<div class="item"><b>Faktura ${esc(j.invoice)}</b> <span class="tag">${j.paid?'Zaplaceno':'Nezaplaceno'}</span><div>${esc(j.description)}</div><div class="muted">${esc(j.date)} · splatnost ${esc(j.due||'neuvedena')}</div><div class="amount">${money(j.amount)}</div><button type="button" onclick="togglePaid(${i})" style="margin-top:7px">Přepnout zaplaceno</button></div>`,'Zatím žádné zakázky.');
 list('#expenseList',data.expenses,(x)=>`<div class="item"><b>${esc(x.description)}</b><div class="muted">${esc(x.date)}</div><div class="amount">${money(x.amount)}</div></div>`,'Zatím žádné výdaje.');
 list('#rideList',data.rides,(x)=>`<div class="item"><b>${esc(x.km)} km</b><div>${esc(x.route)} ${esc(x.purpose)}</div><div class="muted">${esc(x.date)}</div></div>`,'Zatím žádné jízdy.');
@@ -90,8 +96,8 @@ document.getElementById("checkUpdate").addEventListener("click", async () => {
  const doc=new DOMParser().parseFromString(await response.text(),"text/html");
  const version=doc.querySelector("#appVersion")?.textContent;
  if(!version) throw Error("Verze nedostupná");
- if(version!=="1.1.1"){status.textContent="Dostupná verze "+version+". Načítám…";location.reload();}
- else status.textContent="Máte aktuální verzi 1.1.1.";
+ if(version!==document.getElementById("appVersion").textContent){status.textContent="Dostupná verze "+version+". Načítám…";location.reload();}
+ else status.textContent="Máte aktuální verzi "+version+".";
  } catch(e){status.textContent="Kontrola se nezdařila. Zkuste to později.";}
 });
 </script></body></html>
