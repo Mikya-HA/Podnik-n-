@@ -1,0 +1,5 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{webcrypto}=require('node:crypto');
+const html=fs.readFileSync('index.html','utf8'),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const lines=script.split('\n');const source=lines.filter(x=>/^(const (bytesTo64|from64|random)|async function (derive|seal|unseal)\()/.test(x)).join('\n');
+const api=new Function('crypto',source+';return {derive,seal,unseal,random,bytesTo64,from64}')(webcrypto);
+(async()=>{const salt=api.random(16),key=await api.derive('test-password-123',salt),data={customers:[{name:'Test'}],jobs:[],expenses:[],rides:[]};const a=await api.seal(data,key,salt),b=await api.seal(data,key,salt);assert.notEqual(a.iv,b.iv);assert.deepEqual(await api.unseal(a,key),data);const wrong=await api.derive('wrong-password',salt);await assert.rejects(api.unseal(a,wrong));const c=api.from64(a.cipher);c[0]^=1;await assert.rejects(api.unseal({...a,cipher:api.bytesTo64(c)},key));console.log('Crypto tests passed');})().catch(e=>{console.error(e);process.exitCode=1});
