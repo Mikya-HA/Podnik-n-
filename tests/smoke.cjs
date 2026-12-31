@@ -7,5 +7,5 @@ assert.match(html,/id="settings"[\s\S]*id="backup"/);
 new vm.Script(fs.readFileSync('service-worker.js','utf8'));
 console.log('Static smoke tests passed');
 
-assert.match(html, /id="home">[\s\S]*?id="jobStatement"[\s\S]*?<\/section>/);
+assert.match(html, /id="home">(?:(?!<\/section>)[\s\S])*?id="jobStatement"/);
 assert.doesNotMatch(html.match(/id="reports">[\s\S]*?<\/section>/)[0], /id="jobStatement"/);
